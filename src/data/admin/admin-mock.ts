@@ -27,6 +27,7 @@ import {
     TrendingUp,
     PieChart,
     LineChart,
+    Calculator,
 } from 'lucide-react'
 
 // ─── Platform Stats ───────────────────────────────────────────────────────────
@@ -137,6 +138,7 @@ export const ADMIN_NAV_ITEMS = [
     { label: 'Market Terminal', href: '/admin/terminal', icon: BarChart2 },
     { label: 'Stock Dashboard', href: '/admin/stockdashboard/all', icon: TrendingUp },
     { label: 'MTF Analytics', href: '/admin/mtf', icon: LineChart },
+    { label: 'Margin Calculator', href: '/admin/margin-calculator', icon: Calculator },
 ]
 
 // ─── Admin Page Titles ────────────────────────────────────────────────────────
@@ -162,6 +164,7 @@ export const ADMIN_PAGE_TITLES: Record<string, string> = {
     '/admin/mtf/reports': 'MTF Reports',
     '/admin/mtf/freefloat': 'MTF & Free Float',
     '/admin/mtf/methodology': 'MTF Methodology & Coverage',
+    '/admin/margin-calculator': 'Margin Calculator',
 }
 
 // ─── Trades (mock) ────────────────────────────────────────────────────────────
