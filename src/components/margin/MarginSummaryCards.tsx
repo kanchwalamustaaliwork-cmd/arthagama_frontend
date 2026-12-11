@@ -20,8 +20,11 @@ function formatINR(val: number): string {
 export default function MarginSummaryCards({ report, loading }: MarginSummaryCardsProps) {
     const total = report?.total ?? 0
     const span = report?.span ?? 0
+    const hedgeBenefit = report?.hedge_benefit ?? 0
+    const hedgeBenefitPct = report?.hedge_benefit_pct ?? 0
     const exposure = report?.exposure ?? 0
     const expiryDayElm = report?.expiry_day_elm ?? 0
+    const longPremium = report?.long_premium ?? 0
     const premiumReceivable = report?.premium_receivable ?? 0
     const isCredit = premiumReceivable >= 0
 
@@ -36,7 +39,7 @@ export default function MarginSummaryCards({ report, loading }: MarginSummaryCar
                         Total Margin Required
                     </span>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[rgba(184,206,194,0.15)] text-[#B8CEC2] border border-[rgba(184,206,194,0.3)]">
-                        SPAN + ELM
+                        {longPremium > 0 ? 'SPAN + ELM + PREM' : 'SPAN + ELM'}
                     </span>
                 </div>
                 <div className="text-2xl lg:text-3xl font-bold tracking-tight text-[#F7FAF9]">
@@ -47,7 +50,9 @@ export default function MarginSummaryCards({ report, loading }: MarginSummaryCar
                     )}
                 </div>
                 <p className="mt-2 text-xs text-[#708482]">
-                    Total capital blocked with exchange for this strategy
+                    {longPremium > 0
+                        ? `Includes ${formatINR(longPremium)} long option premium`
+                        : 'Total capital blocked for this strategy'}
                 </p>
             </div>
 
@@ -58,7 +63,13 @@ export default function MarginSummaryCards({ report, loading }: MarginSummaryCar
                         <ShieldCheck size={14} className="text-[#5FAFD7]" />
                         SPAN Margin
                     </span>
-                    <span className="text-[11px] text-[#708482]">16 scenarios</span>
+                    {hedgeBenefit > 0 ? (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[rgba(56,217,150,0.12)] text-[#38D996] border border-[rgba(56,217,150,0.25)]">
+                            -{hedgeBenefitPct.toFixed(1)}% Hedged
+                        </span>
+                    ) : (
+                        <span className="text-[11px] text-[#708482]">16 scenarios</span>
+                    )}
                 </div>
                 <div className="text-xl lg:text-2xl font-bold text-[#F7FAF9]">
                     {loading ? (
@@ -68,7 +79,9 @@ export default function MarginSummaryCards({ report, loading }: MarginSummaryCar
                     )}
                 </div>
                 <p className="mt-2 text-xs text-[#708482]">
-                    Worst-case scenario portfolio loss simulation
+                    {hedgeBenefit > 0
+                        ? `Hedge benefit saved ${formatINR(hedgeBenefit)}`
+                        : 'Worst-case scenario portfolio loss simulation'}
                 </p>
             </div>
 
@@ -132,11 +145,10 @@ export default function MarginSummaryCards({ report, loading }: MarginSummaryCar
                 </div>
                 <p className="mt-2 text-xs text-[#708482]">
                     {isCredit
-                        ? 'Cash credited to your ledger from net options sold'
-                        : 'Cash debited for bought options premium'}
+                        ? 'Net cash credited from options sold'
+                        : 'Net cash debited for bought options premium'}
                 </p>
             </div>
         </div>
     )
 }
-

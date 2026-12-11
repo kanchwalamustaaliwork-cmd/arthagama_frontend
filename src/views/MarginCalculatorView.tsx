@@ -18,22 +18,27 @@ export default function MarginCalculatorView({ variant = 'public' }: MarginCalcu
     const {
         legs,
         spotPrices,
+        volatilities,
         settings,
         report,
         loading,
         error,
         popularUnderlyings,
         presetStrategies,
+        spanFiles,
+        spanFilesLoading,
         addLeg,
         updateLeg,
         removeLeg,
         duplicateLeg,
         clearLegs,
         setSpotPrice,
+        setVolatility,
         updateSettings,
         resetSettings,
         loadPresetStrategy,
         calculateMargin,
+        refreshSpanFiles,
     } = useMarginCalculator()
 
     // Determine distinct underlyings present in legs
@@ -51,7 +56,6 @@ export default function MarginCalculatorView({ variant = 'public' }: MarginCalcu
         if (legs.length === 0) {
             addLeg({ underlying: symbol })
         } else {
-            // Update all legs to new underlying if uniform or load default preset
             loadPresetStrategy('iron_condor', symbol)
         }
     }
@@ -61,7 +65,6 @@ export default function MarginCalculatorView({ variant = 'public' }: MarginCalcu
             {/* Header Section */}
             {variant === 'public' ? (
                 <div className="relative pt-24 pb-12 sm:pt-32 sm:pb-16 px-5 sm:px-8 max-w-7xl mx-auto text-center">
-                    {/* Ambient glow */}
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[radial-gradient(ellipse,_var(--tw-gradient-stops))] from-[rgba(184,206,194,0.12)] via-transparent to-transparent pointer-events-none" />
 
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#18282C] text-[#B8CEC2] border border-[rgba(184,206,194,0.2)] mb-5 shadow-sm">
@@ -70,11 +73,11 @@ export default function MarginCalculatorView({ variant = 'public' }: MarginCalcu
                     </div>
 
                     <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#F7FAF9] font-serif max-w-4xl mx-auto leading-tight">
-                        F&O Margin <span className="text-[#B8CEC2] italic font-normal">Calculator</span>
+                        F&amp;O Margin <span className="text-[#B8CEC2] italic font-normal">Calculator</span>
                     </h1>
 
                     <p className="mt-4 text-sm sm:text-base text-[#A5B7B3] max-w-2xl mx-auto font-sans leading-relaxed">
-                        Calculate exact SPAN margin, exposure margin, expiry day ELM, and premium receivables for multi-leg option and futures strategies using 16-scenario Black-Scholes risk modeling.
+                        Calculate SPAN margin, exposure margin (ELM), expiry-day add-ons, and portfolio hedge netting across NFO, BFO, and MCX options and futures.
                     </p>
                 </div>
             ) : (
@@ -88,11 +91,11 @@ export default function MarginCalculatorView({ variant = 'public' }: MarginCalcu
                                 Margin Calculator
                             </h1>
                             <span className="text-xs px-2 py-0.5 rounded-full bg-[rgba(56,217,150,0.12)] text-[#38D996] border border-[rgba(56,217,150,0.25)] font-medium">
-                                LIVE ENGINE
+                                SPAN ENGINE
                             </span>
                         </div>
                         <p className="text-xs text-[#708482] mt-1">
-                            SPAN worst-case-loss simulation & expiry day ELM risk engine for derivatives
+                            16-scenario SPAN simulation, exchange margin files &amp; ELM risk engine for NFO, BFO &amp; MCX
                         </p>
                     </div>
 
@@ -135,11 +138,17 @@ export default function MarginCalculatorView({ variant = 'public' }: MarginCalcu
                     onLoadPreset={loadPresetStrategy}
                 />
 
-                {/* 3. Spot Prices */}
+                {/* 3. Spot Prices, Annualized Volatilities & Evaluation Date */}
                 <SpotPricesCard
                     underlyings={activeUnderlyings}
+                    popularUnderlyings={popularUnderlyings}
                     spotPrices={spotPrices}
+                    volatilities={volatilities}
+                    defaultVolatility={settings.default_volatility}
+                    asOf={settings.as_of}
                     onSpotPriceChange={setSpotPrice}
+                    onVolatilityChange={setVolatility}
+                    onAsOfChange={asOf => updateSettings({ as_of: asOf })}
                 />
 
                 {/* 4. Position Legs Interactive Table */}
@@ -155,14 +164,17 @@ export default function MarginCalculatorView({ variant = 'public' }: MarginCalcu
                     loading={loading}
                 />
 
-                {/* 5. Group Expiry Breakdown Table */}
+                {/* 5. Portfolio Breakdown Table & Notes */}
                 <ExpiryBreakdownTable report={report} />
 
-                {/* 6. Advanced Model Settings Drawer */}
+                {/* 6. Model Settings & Exchange SPAN Files Drawer */}
                 <AdvancedSettingsDrawer
                     settings={settings}
+                    spanFiles={spanFiles}
+                    spanFilesLoading={spanFilesLoading}
                     onUpdateSettings={updateSettings}
                     onResetSettings={resetSettings}
+                    onRefreshSpanFiles={refreshSpanFiles}
                 />
 
                 {/* 7. Educational Methodology Info */}
@@ -178,27 +190,27 @@ export default function MarginCalculatorView({ variant = 'public' }: MarginCalcu
                             <CheckCircle2 size={15} className="text-[#38D996] mt-0.5 flex-shrink-0" />
                             <div>
                                 <span className="font-semibold text-[#F7FAF9] block mb-0.5">
-                                    16-Scenario SPAN Loss Test
+                                    16-Scenario SPAN &amp; Exchange Files
                                 </span>
-                                Evaluates portfolio value across ±12% price moves combined with ±25% implied volatility shifts, plus 2 extreme scenarios weighted at 35%.
+                                Options use NSE&apos;s 16-scenario Black-Scholes risk array methodology (6-sigma 2-day PSR with NSE floors &amp; 35% extreme move weights); futures &amp; MCX use downloaded exchange margin/SPAN files.
                             </div>
                         </div>
                         <div className="flex items-start gap-2.5">
                             <CheckCircle2 size={15} className="text-[#38D996] mt-0.5 flex-shrink-0" />
                             <div>
                                 <span className="font-semibold text-[#F7FAF9] block mb-0.5">
-                                    Exposure Margin & ELM
+                                    Exposure Margin &amp; Expiry-Day ELM
                                 </span>
-                                A 2.0% exposure margin on short options and futures contract value, plus an additional 2.0% ELM on short index options expiring today.
+                                Applies NSE/SEBI ELM rates (2% index, 3.5% stock, deep-OTM &amp; long-maturity tiers) plus the 2% expiry-day ELM add-on for short index options expiring on the evaluation date.
                             </div>
                         </div>
                         <div className="flex items-start gap-2.5">
                             <CheckCircle2 size={15} className="text-[#38D996] mt-0.5 flex-shrink-0" />
                             <div>
                                 <span className="font-semibold text-[#F7FAF9] block mb-0.5">
-                                    Hedging & Netting Benefit
+                                    Portfolio Hedging &amp; Netting Benefit
                                 </span>
-                                Long options offset worst-case loss of sold options within the same expiry, minimizing capital requirements for hedged multi-leg spreads.
+                                All legs on the same underlying and exchange are netted together across strikes and expiries (with calendar spread charges), capturing full SPAN hedge benefit plus long option premiums.
                             </div>
                         </div>
                     </div>
@@ -207,4 +219,3 @@ export default function MarginCalculatorView({ variant = 'public' }: MarginCalcu
         </div>
     )
 }
-
