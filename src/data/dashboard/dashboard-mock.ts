@@ -162,6 +162,7 @@ import {
     BarChart2,
     BookOpen,
     TrendingUp,
+    Calculator,
 } from 'lucide-react'
 
 export const NAV_ITEMS = [
@@ -172,6 +173,7 @@ export const NAV_ITEMS = [
     { label: 'Compare Stocks', href: '/dashboard/compare-stocks', icon: BarChart2 },
     { label: 'Arthagama Indices', href: '/dashboard/indices', icon: TrendingUp },
     { label: 'Research Reports', href: '/dashboard/research-reports', icon: BookOpen },
+    { label: 'Margin Calculator', href: '/dashboard/margin-calculator', icon: Calculator },
 ]
 
 // ─── DashBoard TopBar ────────────────────────────────────────────────────────
@@ -183,4 +185,5 @@ export const PAGE_TITLES: Record<string, string> = {
     '/dashboard/compare-stocks': 'Compare Stocks',
     '/dashboard/indices': 'Arthagama Indices',
     '/dashboard/research-reports': 'Research Reports',
+    '/dashboard/margin-calculator': 'Margin Calculator',
 }

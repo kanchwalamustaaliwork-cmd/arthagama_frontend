@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { label: 'About', to: '/about' },
   { label: 'Services', to: '/services' },
   { label: 'Careers', to: '/careers' },
+  { label: 'Margin Calculator', to: '/margin-calculator' },
   { label: 'Contact', to: '/contact' },
 ]
 
