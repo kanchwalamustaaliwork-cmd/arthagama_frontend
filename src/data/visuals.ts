@@ -1,3 +1,15 @@
+type Stock = {
+    symbol: string
+    chg: string
+    path: string
+    vol: string
+}
+
+type Snapshot = {
+    stocks: Stock[]
+    corr: Array<Array<number>>
+}
+
 export const SNAPSHOTS_BACKTEST = [
     { pnl: '+₹4,82,300', win: '64%', sharpe: '1.84', path: 'M0,80 L20,72 L40,75 L60,60 L80,64 L100,45 L120,50 L140,30 L160,35 L180,15 L200,20' },
     { pnl: '+₹6,10,900', win: '61%', sharpe: '1.92', path: 'M0,80 L20,78 L40,68 L60,70 L80,55 L100,58 L120,40 L140,44 L160,25 L180,28 L200,10' },
